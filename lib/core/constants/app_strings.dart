@@ -96,8 +96,7 @@ abstract final class AppStrings {
   static const themeDark = 'Dark';
   static const notifications = 'Notifications';
   static const warrantyReminders = 'Warranty reminders';
-  static const remindersSubtitle =
-      'Remind me 30, 15, 7 and 1 day before expiry, and on the day';
+  static const remindersSubtitle = 'Remind me 1 day before a warranty expires';
   static const notificationsDenied =
       'Notification permission was denied. Enable it in system settings.';
   static const backup = 'Backup & restore';
@@ -107,6 +106,17 @@ abstract final class AppStrings {
   static const importBackup = 'Import backup';
   static const importBackupSubtitle = 'Restore products from a backup file';
   static const backupExported = 'Backup ready';
+  static const backupSaved = 'Backup saved';
+  static const saveToDevice = 'Save to device';
+  static const saveToDeviceSubtitle = 'Choose a folder, e.g. Downloads';
+  static const shareBackup = 'Share';
+  static const shareBackupSubtitle =
+      'Send to Drive, email, chat or another app';
+  static const notABackupFile =
+      'Please choose the .zip backup file exported from Warranty Tracker.';
+  static const importConfirm =
+      'Products from the backup will be added. Products with the same ID on '
+      'this device will be replaced by the backup copy.';
   static String backupImported(int count) => 'Restored $count products';
   static const about = 'About';
   static const offlineNote = 'All data is stored only on this device.';

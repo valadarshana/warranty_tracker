@@ -6,8 +6,8 @@ abstract final class AppConstants {
   /// A warranty is "expiring soon" when it expires within this many days.
   static const expiringSoonDays = 30;
 
-  /// Days before expiry on which a reminder is sent (0 = on the expiry date).
-  static const reminderOffsetsDays = [30, 15, 7, 1, 0];
+  /// A single reminder is sent this many days before the expiry date.
+  static const reminderDaysBefore = 1;
 
   /// Local hour of day at which reminders fire.
   static const reminderHour = 9;

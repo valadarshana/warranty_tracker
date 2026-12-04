@@ -91,6 +91,37 @@ void main() {
       tempDirectory: tmp,
     );
     expect(() => service.import(bad), throwsA(isA<BackupException>()));
+    expect(
+      () => service.importBytes(const [1, 2, 3]),
+      throwsA(isA<BackupException>()),
+    );
+  });
+
+  test('importBytes restores a backup read without a file path', () async {
+    final tmp = await Directory.systemTemp.createTemp('backup_bytes');
+    addTearDown(() => tmp.delete(recursive: true));
+    final srcDb = AppDatabase(NativeDatabase.memory());
+    final srcRepo = LocalProductRepository(ProductLocalDataSource(srcDb));
+    await srcRepo.addProduct(
+      makeProduct(id: 'b1', name: 'Kettle', expiry: DateTime(2027)),
+    );
+    final zip = await BackupService(
+      repository: srcRepo,
+      images: ImageService(rootDirectory: tmp),
+      tempDirectory: tmp,
+    ).export();
+    await srcDb.close();
+
+    final dstDb = AppDatabase(NativeDatabase.memory());
+    addTearDown(dstDb.close);
+    final dstRepo = LocalProductRepository(ProductLocalDataSource(dstDb));
+    final count = await BackupService(
+      repository: dstRepo,
+      images: ImageService(rootDirectory: tmp),
+      tempDirectory: tmp,
+    ).importBytes(await zip.readAsBytes());
+    expect(count, 1);
+    expect((await dstRepo.getProductById('b1'))!.productName, 'Kettle');
   });
 
   test('deleteUnreferenced removes only orphan files', () async {

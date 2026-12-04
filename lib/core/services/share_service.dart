@@ -37,7 +37,16 @@ class ShareService {
     );
   }
 
-  Future<void> shareFile(String absolutePath, {String? subject}) => SharePlus
-      .instance
-      .share(ShareParams(files: [XFile(absolutePath)], subject: subject));
+  /// Shares a file. Pass [mimeType] so receiving apps store the file with
+  /// the right type (without it Android sends `*/*`).
+  Future<void> shareFile(
+    String absolutePath, {
+    String? subject,
+    String? mimeType,
+  }) => SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(absolutePath, mimeType: mimeType)],
+      subject: subject,
+    ),
+  );
 }

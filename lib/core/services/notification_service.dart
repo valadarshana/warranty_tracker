@@ -144,8 +144,9 @@ class NotificationService {
   Future<int> pendingCount() async =>
       (await _plugin.pendingNotificationRequests()).length;
 
-  /// Pure planning step (unit-tested): every future reminder time for each
-  /// product, soonest first, capped at the iOS-safe limit.
+  /// Pure planning step (unit-tested): the future reminder for each
+  /// product (one per product, 1 day before expiry), soonest first, capped
+  /// at the iOS-safe limit.
   @visibleForTesting
   static List<PlannedReminder> planReminders(
     List<Product> products, {
@@ -154,35 +155,23 @@ class NotificationService {
     final planned = <PlannedReminder>[];
     for (final p in products) {
       final expiry = p.warrantyExpiryDate.dateOnly;
-      for (final offset in AppConstants.reminderOffsetsDays) {
-        final day = DateTime(expiry.year, expiry.month, expiry.day - offset);
-        final when = DateTime(
-          day.year,
-          day.month,
-          day.day,
-          AppConstants.reminderHour,
-        );
-        if (!when.isAfter(now)) continue;
-        planned.add(
-          PlannedReminder(
-            when: when,
-            title: p.productName,
-            body: _message(offset, expiry),
-            productId: p.id,
-          ),
-        );
-      }
+      final when = DateTime(
+        expiry.year,
+        expiry.month,
+        expiry.day - AppConstants.reminderDaysBefore,
+        AppConstants.reminderHour,
+      );
+      if (!when.isAfter(now)) continue;
+      planned.add(
+        PlannedReminder(
+          when: when,
+          title: p.productName,
+          body: 'Warranty expires tomorrow (${AppDateUtils.format(expiry)})',
+          productId: p.id,
+        ),
+      );
     }
     planned.sort((a, b) => a.when.compareTo(b.when));
     return planned.take(AppConstants.maxScheduledNotifications).toList();
-  }
-
-  static String _message(int daysBefore, DateTime expiry) {
-    final date = AppDateUtils.format(expiry);
-    return switch (daysBefore) {
-      0 => 'Warranty expires today ($date)',
-      1 => 'Warranty expires tomorrow ($date)',
-      _ => 'Warranty expires in $daysBefore days ($date)',
-    };
   }
 }

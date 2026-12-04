@@ -37,6 +37,8 @@ class BackupService {
   static const _productsFile = 'products.json';
   static const _format = 'warranty_tracker_backup';
 
+  static const mimeType = 'application/zip';
+
   /// Writes a backup and returns the zip file.
   Future<File> export({DateTime? now}) async {
     final products = await repository.getProducts();
@@ -79,12 +81,18 @@ class BackupService {
     return out;
   }
 
-  /// Restores products from [zipFile], merging by id (existing products with
-  /// the same id are replaced). Returns the number of products restored.
-  Future<int> import(File zipFile) async {
+  /// Restores products from [zipFile]. See [importBytes].
+  Future<int> import(File zipFile) async =>
+      importBytes(await zipFile.readAsBytes());
+
+  /// Restores products from the bytes of a backup zip, merging by id
+  /// (existing products with the same id are replaced). Returns the number
+  /// of products restored. The content is validated, so the file's name or
+  /// MIME type does not matter.
+  Future<int> importBytes(List<int> bytes) async {
     final Archive archive;
     try {
-      archive = ZipDecoder().decodeBytes(await zipFile.readAsBytes());
+      archive = ZipDecoder().decodeBytes(bytes);
     } catch (_) {
       throw BackupException('This file is not a valid backup.');
     }

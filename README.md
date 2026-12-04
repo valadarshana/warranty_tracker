@@ -9,7 +9,7 @@ An offline-first Flutter app (Android & iOS) for recording purchases, storing bi
 - Product list: case-insensitive partial search combined with filters for status, expiry month **and year**, custom date range and category, plus 6 sort orders.
 - Warranty tab: expiring soon, this month, expired, and a by-month browser.
 - Details screen: full-screen pinch-to-zoom bill viewer, share the bill image or the product details, delete with confirmation (the bill image files are removed too).
-- Local reminders 30/15/7/1 days before expiry and on the expiry day (09:00), with an on/off switch.
+- A local reminder 1 day before each warranty expires (09:00), with an on/off switch.
 - Backup and restore of all products and bill photos to or from a `.zip` file.
 - Light, dark and system themes.
 
